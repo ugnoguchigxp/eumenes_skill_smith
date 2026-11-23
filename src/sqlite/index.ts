@@ -368,3 +368,8 @@ export const sqliteRepository: Repository<Database> = {
 };
 
 export { sqliteApprovedSkills } from "./approved-skills.js";
+export {
+	createSqliteRuriSkills,
+	type EmbedRuriQuery,
+	type RuriSkillSpace,
+} from "./ruri-skills.js";

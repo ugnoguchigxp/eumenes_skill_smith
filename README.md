@@ -35,6 +35,24 @@ verifyは型、lint、format、固定試験、JavaScript・型宣言のbuild、t
 
 通常の公開入口はcreateSkillSmith、SQLite用はeumenes-skill-smith/sqliteです。ホストがDB、writer transaction、Registry、推論、queue、権限、時計を渡します。ライブラリ自身はDBを開かず、server、timer、LLM通信を起動しません。
 
+### RuriでSkillを探して組み立てる
+
+`createSqliteRuriSkills(db, embedQuery)` に、読み取り専用のSkillカタログと
+ホストのRuriクエリ埋め込みを渡します。ホストは返された `space` と埋め込みの
+モデル・リビジョン・トークナイザーを照合し、対応する空間IDを返します。
+
+| 操作 | 公開入口 |
+| --- | --- |
+| キーワード・依頼文で検索 | `searchSkills(query, limit, signal)` がコサイン類似度順に最大20件を返します。 |
+| 候補の本文を取得 | `readSkill(ref, signal)` が本文・版・完全性を返します。 |
+| 依頼用のSkillを組み立てる | `createSkillSmith` にカタログの `source` を渡し、`submitArtifact` で受け付け、`getSkillDelivery` で成果物を取得します。採用・調整・合成は既存の推論が判断します。 |
+
+検索はRuriのベクトル類似度で順位を付けます。カタログと埋め込みの空間が一致しない場合は検索エラーになります。
+カタログはtarballと別に用意する読み取り専用のスナップショットです。出典の更新を反映するには
+新しいカタログを生成し、ホストで接続を切り替えます。
+ContextStillのSQLiteバックアップと同じ時点の公開スナップショットから作る例は
+`bun examples/contextstill/export-ruri-catalog.ts BACKUP PUBLIC_SNAPSHOT OUTPUT` です。
+
 - submitはホストのtransaction内で受付、開始予約またはjob登録を保存します。
 - 親に結び付く予約は、解放を確認したactivateでqueueへ移します。
 - prepareとreserveをtransactionで確定し、executeだけをtransaction外で実行します。
